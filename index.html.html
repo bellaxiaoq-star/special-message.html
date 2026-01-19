@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Umrah Mubarak Arwa 🤍</title>
+<style>
+  /* Reset */
+  * {
+    box-sizing: border-box;
+  }
+  body, html {
+    margin: 0; padding: 0;
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #fff0f0 0%, #f9f7f7 100%);
+    overflow: hidden;
+    cursor: none; /* hide default cursor */
+    user-select: none;
+  }
+
+  /* Particle background */
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    background: transparent;
+  }
+
+  /* ENVELOPE FULLSCREEN */
+  #envelope {
+    position: fixed;
+    inset: 0;
+    background: #f6e6e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 9999;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* envelope halves for horizontal fold */
+  #envelope-top, #envelope-bottom {
+    position: absolute;
+    width: 100%;
+    height: 50%;
+    background: #f6e6e1;
+    border: 3px solid #deb7b4;
+    box-shadow: inset 0 4px 12px #c8b8b1;
+    transition: transform 1s ease, opacity 1s ease;
+    transform-origin: center;
+  }
+  #envelope-top {
+    top: 0;
+    border-bottom: none;
+    border-radius: 20px 20px 0 0;
+  }
+  #envelope-bottom {
+    bottom: 0;
+    border-top: none;
+    border-radius: 0 0 20px 20px;
+  }
+
+  #envelope.open #envelope-top {
+    transform: translateY(-100%) rotateX(-90deg);
+    opacity: 0;
+  }
+  #envelope.open #envelope-bottom {
+    transform: translateY(100%) rotateX(90deg);
+    opacity: 0;
+  }
+  #envelope.fade-out {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease 1s;
+  }
+
+  /* ARABIC text bottom right on envelope */
+  #envelope-text {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    font-family: 'Amiri', serif;
+    font-size: 28px;
+    color: #bda29b;
+    user-select: none;
+    pointer-events: none;
+    direction: rtl;
+  }
+
+  /* Pixel cat on envelope bottom right */
+  #envelope .pixel-cat-container {
+    position: absolute;
+    bottom: 55px;
+    right: 20px;
+    width: 80px;
+    pointer-events: none; /* no click on envelope */
+  }
+  #envelope .pixel-cat-container img {
+    width: 80px;
+    image-rendering: pixelated;
+  }
+
+  /* MAIN CONTENT */
+  #main-content {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #fff0f0 0%, #f9f7f7 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px 60px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 9000;
+  }
+  #main-content.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Heading with fade/grow animation */
+  #heading {
+    font-size: 3rem;
+    color: #f48ca0;
+    margin-bottom: 10px;
+    cursor: pointer; /* so it’s clickable */
+    user-select: none;
+    transition: transform 1.5s ease;
+    text-shadow: 0 0 12px #fcb6d0;
+    opacity: 0;
+    transform-origin: center bottom;
+  }
+  #heading.show {
+    animation: fadeGrowShrink 3s ease forwards;
+  }
+  @keyframes fadeGrowShrink {
+    0% {opacity: 0; transform: scale(0.8) translateY(30px);}
+    40% {opacity: 1; transform: scale(1.4) translateY(-10px);}
+    100% {opacity: 1; transform: scale(1) translateY(0);}
+  }
+
+  /* Text box with duas inside */
+  #text-box {
+    background: #fffefc;
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(255, 182, 193, 0.3);
+    max-width: 600px;
+    width: 90%;
+    padding: 20px 35px 30px 35px;
+    text-align: center;
+    font-size: 1.25rem;
+    color: #603939;
+    user-select: none;
+    position: relative;
+    margin-bottom: 15px;
+    min-height: 320px; /* bigger for all text */
+    overflow: hidden; /* no scroll bar */
+  }
+
+  /* White heart above textbox */
+  #white-heart {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 30px;
+    color: white;
+    opacity: 0.5;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* Cat tap gif above textbox top-right */
+  #catTapContainer {
+    position: relative;
+    max-width: 600px;
+    width: 90%;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px; /* lowered a bit */
+  }
+  #catTapContainer img {
+    width: 70px;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    image-rendering: pixelated;
+  }
+
+  /* Travel dua below textbox left aligned */
+  #travel-dua {
+    max-width: 600px;
+    width: 90%;
+    margin: 15px auto 40px;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: #a88787;
+    text-align: left;
+    user-select: none;
+  }
+
+  /* Buttons container */
+  #buttons {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 10px; /* tighter margin */
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #f48ca0;
+    border: none;
+    padding: 15px 28px;
+    border-radius: 40px;
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 0 8px #fcb6d0;
+    transition: background 0.3s ease;
+    min-width: 140px;
+    position: relative;
+    overflow: hidden;
+  }
+  button:hover, button:focus {
+    background: #f89fb6;
+    outline: none;
+  }
+
+  /* Buttons toggled texts */
+  #duaText, #requestText {
+    display: none;
+    max-width: 600px;
+    margin: 0 auto 10px;
+    color: #603939;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    user-select: text;
+    white-space: pre-wrap;
+  }
+
+  /* Scrollable page 2 */
+  #page2 {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #fff0f0 0%, #f9f7f7 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    padding: 40px 30px 90px 30px;
+    overflow-y: auto;
+    user-select: none;
+    z-index: 8500;
+    font-size: 1.2rem;
+    color: #5e3c3c;
+  }
+  #page2.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Gift box near bottom center */
+  #gift-box {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 120px;
+    background: #ffb6c1;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 0 12px #f48ca0;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.4s ease;
+    filter: drop-shadow(0 0 8px #f48ca0);
+    overflow: visible;
+    z-index: 8601;
+  }
+  #gift-box::before {
+    content: "";
+    position: absolute;
+    width: 120px;
+    height: 40px;
+    top: -40px;
+    left: 0;
+    background: #f48ca0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: inset 0 4px 4px #eea6ba;
+    transition: transform 0.7s ease;
+    transform-origin: bottom center;
+    z-index: 10;
+  }
+  #gift-box.open::before {
+    transform: translateY(-100%) scaleY(0);
+    opacity: 0;
+  }
+
+  /* Gift buttons container */
+  #gift-buttons-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8600;
+  }
+
+  /* Gift buttons scattered */
+  .gift-button {
+    position: fixed;
+    background: #f48ca0cc;
+    border: none;
+    border-radius: 40px;
+    padding: 10px 18px;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    box-shadow: 0 0 8px #fcb6d0;
+    transition: background 0.3s ease;
+    white-space: nowrap;
+    max-width: 200px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px) scale(0.7);
+    animation-fill-mode: forwards;
+  }
+  .gift-button:hover, .gift-button:focus {
+    background: #f89fb6cc;
+    outline: none;
+  }
+
+  /* Popup dua */
+  .popup {
+    position: fixed;
+    background: rgba(255 255 255 / 0.85);
+    border-radius: 14px;
+    padding: 15px 22px;
+    box-shadow: 0 0 18px rgba(244 140 160 / 0.4);
+    max-width: 300px;
+    color: #643232;
+    font-size: 1rem;
+    user-select: text;
+    z-index: 10000;
+    animation: popupAppear 0.6s ease forwards;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  @keyframes popupAppear {
+    0% {
+      opacity: 0;
+      transform: scale(0.85);
+      filter: drop-shadow(0 0 0 #fff);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+      filter: drop-shadow(0 0 6px #fff);
+    }
+  }
+
+  /* Cursor cat paw (4 fingers) */
+  #cursorFlower {
+    position: fixed;
+    pointer-events: none;
+    width: 48px;
+    height: 48px;
+    transition: filter 0.3s ease;
+    z-index: 10000;
+    user-select: none;
+    will-change: transform;
+  }
+  #cursorFlower svg path {
+    fill: #ffb6c1;
+    transition: filter 0.3s ease;
+  }
+  #cursorFlower.bloom svg path {
+    filter: drop-shadow(0 0 10px #f48ca0);
+  }
+  #cursorFlower.glow svg path {
+    filter: drop-shadow(0 0 16px #ff69b4);
+  }
+
+  /* Sparkles for cursor trail - fewer and smaller */
+  .sparkle {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: #f9c0d9;
+    border-radius: 50%;
+    opacity: 0.3;
+    pointer-events: none;
+    animation: sparkleFall 2.5s forwards;
+    z-index: 9999;
+    filter: drop-shadow(0 0 1px #f48ca0);
+  }
+  @keyframes sparkleFall {
+    0% { opacity: 0.3; transform: translateY(0) rotate(0deg);}
+    100% { opacity: 0; transform: translateY(30px) rotate(45deg);}
+  }
+
+  /* Pixel cat container bottom right, slightly bigger and no faint */
+  .pixel-cat-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 80px;
+    cursor: pointer;
+    z-index: 10001;
+    user-select: none;
+    filter: none;
+    image-rendering: pixelated;
+    text-align: center;
+    color: #f2cbd1;
+    font-size: 12px;
+    user-select: none;
+    pointer-events: auto;
+  }
+  .pixel-cat-container small {
+    display: block;
+    margin-bottom: 6px;
+    user-select: none;
+    opacity: 0.5;
+  }
+  .pixel-cat-container img {
+    width: 80px;
+    height: auto;
+    user-select: none;
+    image-rendering: pixelated;
+  }
+
+  /* Birds flying left to right on main page only */
+  .bird {
+    position: fixed;
+    width: 70px;
+    image-rendering: pixelated;
+    user-select: none;
+    pointer-events: none;
+    filter: none;
+    z-index: 15;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    opacity: 0; /* initially hidden */
+  }
+  /* Random initial top positions & staggered animation delay */
+  .pigeon-1 { top: 80px; }
+  .pigeon-2 { top: 140px; }
+  .pigeon-3 { top: 200px; }
+  .pigeon-4 { top: 250px; }
+  .pigeon-5 { top: 310px; }
+
+  @keyframes pigeonFlyLeftRight {
+    0% { left: -100px; opacity: 1; }
+    90% { left: 110vw; opacity: 1; }
+    100% { left: 110vw; opacity: 0; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Particle background -->
+<canvas id="particles"></canvas>
+
+<!-- ENVELOPE -->
+<div id="envelope" role="button" aria-label="Open envelope to show Umrah Mubarak message" tabindex="0" aria-pressed="false">
+  <div id="envelope-top"></div>
+  <div id="envelope-bottom"></div>
+  <div id="envelope-text">الله يبارك فيك</div>
+  <div class="pixel-cat-container">
+    <img src="pixel-cat.gif" alt="Pixel cat" draggable="false" />
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main-content" aria-hidden="true" tabindex="-1">
+  <h1 id="heading" tabindex="0">Umrah Mubarak Arwa 🤍</h1>
+
+  <!-- Cat tap gif above textbox top-right -->
+  <div id="catTapContainer">
+    <img src="cat-tap.gif" alt="Cat tapping" draggable="false" />
+  </div>
+
+  <!-- Text box with duas inside -->
+  <div id="text-box" aria-live="polite" aria-atomic="true" role="region">
+    <div id="white-heart">🤍</div>
+    <p>رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p>
+    <p>(Habibiti, Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire.)</p>
+
+    <!-- Buttons -->
+    <div id="buttons">
+      <button id="btnDua">A Little Dua</button>
+      <button id="btnRequest">One Request</button>
+    </div>
+
+    <!-- Toggleable texts -->
+    <div id="duaText" aria-live="polite" role="region" tabindex="0"></div>
+    <div id="requestText" aria-live="polite" role="region" tabindex="0"></div>
+  </div>
+
+  <!-- Travel dua below textbox left aligned -->
+  <div id="travel-dua" tabindex="0" aria-live="polite" aria-atomic="true">
+    سَفَر مُبَارَك، حَافِظْكُمُ الله وَرَاحَتْكُم (May Allah bless your journey and keep you safe)
+  </div>
+
+  <!-- Pixel cat bottom right with pet me text -->
+  <div class="pixel-cat-container" id="mainPixelCat" role="button" aria-label="Pet the pixel cat to go to gift page" tabindex="0" >
+    <small>pet me!</small>
+    <img src="pixel-cat.gif" alt="Pixel cat" draggable="false" />
+  </div>
+</div>
+
+<!-- PAGE 2 GIFT BOX -->
+<div id="page2" aria-hidden="true" tabindex="-1">
+
+  <!-- Gift box -->
+  <div id="gift-box" role="button" aria-label="Open gift box" tabindex="0"></div>
+
+  <!-- Buttons scattered -->
+  <div id="gift-buttons-container"></div>
+
+  <!-- Pixel cat bottom right with pet me text -->
+  <div class="pixel-cat-container" id="giftPixelCat" role="button" aria-label="Pet the pixel cat to go back to Umrah Mubarak page" tabindex="0" >
+    <small>pet me!</small>
+    <img src="pixel-cat.gif" alt="Pixel cat" draggable="false" />
+  </div>
+</div>
+
+<!-- Cursor cat paw -->
+<div id="cursorFlower" aria-hidden="true">
+  <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Cat paw -->
+    <path d="M32 56c-8 0-10-6-10-6s-3-9 2-12 4-10 4-10 5 7 5 7 4-6 6-6 4 5 4 5 2 10 2 12-3 6-13 6z" />
+    <circle cx="18" cy="20" r="5" fill="#ffb6c1"/>
+    <circle cx="28" cy="12" r="5" fill="#ffb6c1"/>
+    <circle cx="40" cy="14" r="5" fill="#ffb6c1"/>
+    <circle cx="46" cy="22" r="5" fill="#ffb6c1"/>
+  </svg>
+</div>
+
+<!-- Birds (hidden initially) -->
+<img src="pigeon-1.gif" alt="Bird 1" class="bird pigeon-1" />
+<img src="pigeon-2.gif" alt="Bird 2" class="bird pigeon-2" />
+<img src="pigeon-3.gif" alt="Bird 3" class="bird pigeon-3" />
+<img src="pigeon-1.gif" alt="Bird 4" class="bird pigeon-4" />
+<img src="pigeon-2.gif" alt="Bird 5" class="bird pigeon-5" />
+
+<script>
+  // Elements
+  const envelope = document.getElementById('envelope');
+  const envelopeTop = document.getElementById('envelope-top');
+  const envelopeBottom = document.getElementById('envelope-bottom');
+  const mainContent = document.getElementById('main-content');
+  const heading = document.getElementById('heading');
+  const catTap = document.querySelector('#catTapContainer img');
+  const btnDua = document.getElementById('btnDua');
+  const btnRequest = document.getElementById('btnRequest');
+  const duaText = document.getElementById('duaText');
+  const requestText = document.getElementById('requestText');
+  const giftBox = document.getElementById('gift-box');
+  const giftButtonsContainer = document.getElementById('gift-buttons-container');
+  const page2 = document.getElementById('page2');
+  const mainPixelCat = document.getElementById('mainPixelCat');
+  const giftPixelCat = document.getElementById('giftPixelCat');
+  const cursorFlower = document.getElementById('cursorFlower');
+  const birds = document.querySelectorAll('.bird');
+
+  // State
+  let envelopeOpen = false;
+  let giftOpen = false;
+
+  // Duas for buttons (8 total for gift page)
+  const giftDuas = [
+    { name: "Dua for Family", arabic: "رَبِّ اجْعَلْ أَهْلِي قُرَّةَ عَيْنٍ لِي", translation: "My Lord, make my family the comfort of my eyes." },
+    { name: "Dua for Forgiveness", arabic: "رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ", translation: "My Lord, forgive me and my parents." },
+    { name: "Dua for Losing a Loved One", arabic: "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ", translation: "Indeed we belong to Allah, and indeed to Him we will return." },
+    { name: "Dua for Difficulties", arabic: "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ", translation: "Allah is sufficient for me; there is no deity except Him." },
+    { name: "Dua for Umrah", arabic: "اللَّهُمَّ اجْعَلْ عُمْرَتِي مَبْرُورَةً", translation: "O Allah, make my Umrah accepted." },
+    { name: "Dua for Ease", arabic: "رَبِّ اشْرَحْ لِي صَدْرِي", translation: "My Lord, expand for me my chest." },
+    { name: "Dua for Protection", arabic: "اللَّهُمَّ احْفَظْنِي مِنَ الْبَلَاءِ", translation: "O Allah, protect me from affliction." },
+    { name: "Dua for Guidance", arabic: "اهْدِنِي الصِّرَاطَ الْمُسْتَقِيمَ", translation: "Guide me to the straight path." },
+  ];
+
+  // Function to create and scatter gift buttons
+  function scatterGiftButtons() {
+    giftButtonsContainer.innerHTML = '';
+    const containerRect = giftButtonsContainer.getBoundingClientRect();
+    giftDuas.forEach((dua, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'gift-button';
+      btn.textContent = dua.name;
+      btn.tabIndex = 0;
+      // Random position not overlapping roughly:
+      let tries = 0;
+      let x, y;
+      do {
+        x = Math.random() * (window.innerWidth - 220) + 60;
+        y = Math.random() * (window.innerHeight - 160) + 60;
+        tries++;
+      } while (tries < 20 && [...giftButtonsContainer.children].some(child => {
+        const rect = child.getBoundingClientRect();
+        return Math.abs(rect.left - x) < 150 && Math.abs(rect.top - y) < 100;
+      }));
+      btn.style.left = `${x}px`;
+      btn.style.top = `${y}px`;
+      btn.style.opacity = '0';
+      btn.style.transform = 'translateY(30px) scale(0.7)';
+      giftButtonsContainer.appendChild(btn);
+
+      // Animate fade upwards with delay
+      setTimeout(() => {
+        btn.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        btn.style.opacity = '1';
+        btn.style.transform = 'translateY(0) scale(1)';
+      }, i * 150 + 300);
+
+      // Click to show popup dua near button
+      btn.addEventListener('click', () => {
+        removePopups();
+        const popup = document.createElement('div');
+        popup.className = 'popup';
+        popup.style.left = `${x + 20}px`;
+        popup.style.top = `${y - 110}px`;
+        popup.innerHTML = `<strong>${dua.name}</strong><br><br><em>${dua.arabic}</em><br><br>${dua.translation}`;
+        document.body.appendChild(popup);
+        // Remove popup on click anywhere else
+        function onClickOutside(e) {
+          if (!popup.contains(e.target) && e.target !== btn) {
+            popup.remove();
+            document.removeEventListener('click', onClickOutside);
+          }
+        }
+        document.addEventListener('click', onClickOutside);
+      });
+    });
+  }
+
+  // Remove all popups
+  function removePopups() {
+    document.querySelectorAll('.popup').forEach(p => p.remove());
+  }
+
+  // Envelope click opens to main content
+  envelope.addEventListener('click', () => {
+    if (envelopeOpen) return;
+    envelopeOpen = true;
+    envelope.classList.add('open');
+    setTimeout(() => {
+      envelope.classList.add('fade-out');
+      mainContent.classList.add('visible');
+      heading.classList.add('show');
+      envelope.setAttribute('aria-pressed', 'true');
+      envelope.setAttribute('aria-hidden', 'true');
+      mainContent.setAttribute('aria-hidden', 'false');
+      heading.focus();
+    }, 1000);
+  });
+  envelope.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && !envelopeOpen) {
+      e.preventDefault();
+      envelope.click();
+    }
+  });
+
+  // Heading "Umrah Mubarak" click returns to envelope
+  heading.addEventListener('click', () => {
+    if (!envelopeOpen) return;
+    envelope.classList.remove('fade-out', 'open');
+    mainContent.classList.remove('visible');
+    heading.classList.remove('show');
+    envelopeOpen = false;
+    envelope.setAttribute('aria-pressed', 'false');
+    envelope.setAttribute('aria-hidden', 'false');
+    mainContent.setAttribute('aria-hidden', 'true');
+    envelope.focus();
+  });
+  heading.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && envelopeOpen) {
+      e.preventDefault();
+      heading.click();
+    }
+  });
+
+  // Buttons inside textbox toggle texts
+  btnDua.addEventListener('click', () => {
+    if (duaText.style.display === 'block') {
+      duaText.style.display = 'none';
+    } else {
+      duaText.style.display = 'block';
+      duaText.innerHTML = `<em>اللَّهُمَّ اجْعَلْنِي مِنَ الْمُتَوَكِّلِينَ عَلَيْكَ</em><br><br>(O Allah, make me among those who put their trust in You.)`;
+      requestText.style.display = 'none';
+    }
+  });
+  btnRequest.addEventListener('click', () => {
+    if (requestText.style.display === 'block') {
+      requestText.style.display = 'none';
+    } else {
+      requestText.style.display = 'block';
+      requestText.innerHTML = `Please remember me in your dua at that sacred place - Alaiyna`;
+      duaText.style.display = 'none';
+    }
+  });
+
+  // Main pixel cat click opens gift page with birds animation
+  mainPixelCat.addEventListener('click', openGiftPage);
+  mainPixelCat.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openGiftPage();
+    }
+  });
+
+  // Gift pixel cat click returns to main page
+  giftPixelCat.addEventListener('click', closeGiftPage);
+  giftPixelCat.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      closeGiftPage();
+    }
+  });
+
+  // Gift box toggle open/close
+  giftBox.addEventListener('click', () => {
+    if (giftOpen) {
+      // Close gift box and hide buttons and popups
+      giftOpen = false;
+      giftBox.classList.remove('open');
+      removePopups();
+      giftButtonsContainer.style.pointerEvents = 'none';
+      [...giftButtonsContainer.children].forEach(btn => {
+        btn.style.opacity = '0';
+        btn.style.transform = 'translateY(20px) scale(0.7)';
+      });
+    } else {
+      // Open gift box and scatter buttons
+      giftOpen = true;
+      giftBox.classList.add('open');
+      scatterGiftButtons();
+      giftButtonsContainer.style.pointerEvents = 'auto';
+    }
+  });
+  giftBox.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') ) {
+      e.preventDefault();
+      giftBox.click();
+    }
+  });
+
+  // Show birds with fade in/out on main page only during transition
+  function showBirds() {
+    birds.forEach(bird => {
+      bird.style.opacity = '1';
+      bird.style.animationName = 'pigeonFlyLeftRight';
+      bird.style.animationDuration = `${10 + Math.random() * 10}s`;
+      bird.style.animationDelay = `${Math.random() * 5}s`;
+      bird.style.left = '-100px';
+      bird.style.top = `${80 + Math.random() * 250}px`;
+      bird.style.zIndex = 25;
+    });
+
+    // Hide after 18 seconds
+    setTimeout(() => {
+      birds.forEach(bird => {
+        bird.style.opacity = '0';
+        bird.style.animationName = '';
+      });
+    }, 18000);
+  }
+
+  // Open gift page
+  function openGiftPage() {
+    mainContent.classList.remove('visible');
+    page2.classList.add('visible');
+    mainContent.setAttribute('aria-hidden', 'true');
+    page2.setAttribute('aria-hidden', 'false');
+    removePopups();
+    giftOpen = false;
+    giftBox.classList.remove('open');
+    giftButtonsContainer.style.pointerEvents = 'none';
+    scatterGiftButtons(); // Prepare buttons for first time (hidden)
+    showBirds();
+  }
+
+  // Close gift page
+  function closeGiftPage() {
+    page2.classList.remove('visible');
+    mainContent.classList.add('visible');
+    page2.setAttribute('aria-hidden', 'true');
+    mainContent.setAttribute('aria-hidden', 'false');
+    removePopups();
+    giftOpen = false;
+    giftBox.classList.remove('open');
+    giftButtonsContainer.style.pointerEvents = 'none';
+  }
+
+  // Cursor paw follow + glow + sparkles
+  let sparkleTimeout;
+  let lastSparkleTime = 0;
+  document.addEventListener('mousemove', e => {
+    cursorFlower.style.left = e.clientX - 24 + 'px';
+    cursorFlower.style.top = e.clientY - 24 + 'px';
+
+    // Remove glow on mousemove
+    cursorFlower.classList.remove('glow');
+
+    // Create fewer sparkles, faint
+    const now = Date.now();
+    if (now - lastSparkleTime > 100) { // 10 per second max
+      lastSparkleTime = now;
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      sparkle.style.left = `${e.clientX + (Math.random() * 20 - 10)}px`;
+      sparkle.style.top = `${e.clientY + (Math.random() * 20 - 10)}px`;
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 2500);
+    }
+  });
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest('button') || e.target.closest('#catTapContainer img') || e.target.closest('#mainPixelCat') || e.target.closest('#giftPixelCat') || e.target.closest('#gift-box') || e.target.closest('#heading') || e.target.closest('#envelope')) {
+      cursorFlower.classList.add('bloom');
+    } else {
+      cursorFlower.classList.remove('bloom');
+    }
+  });
+  document.addEventListener('mousedown', e => {
+    cursorFlower.classList.add('glow');
+  });
+  document.addEventListener('mouseup', e => {
+    cursorFlower.classList.remove('glow');
+  });
+
+  // Particle canvas for soft background
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particlesArray = [];
+  const maxParticles = 50;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.radius = Math.random() * 2 + 1;
+      this.speedX = (Math.random() - 0.5) * 0.15;
+      this.speedY = (Math.random() - 0.5) * 0.15;
+      this.alpha = Math.random() * 0.3 + 0.1;
+      this.alphaSpeed = 0.002 * (Math.random() > 0.5 ? 1 : -1);
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if(this.x > canvas.width) this.x = 0;
+      if(this.x < 0) this.x = canvas.width;
+      if(this.y > canvas.height) this.y = 0;
+      if(this.y < 0) this.y = canvas.height;
+      this.alpha += this.alphaSpeed;
+      if(this.alpha > 0.4) this.alphaSpeed *= -1;
+      if(this.alpha < 0.1) this.alphaSpeed *= -1;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 182, 193, ${this.alpha})`;
+      ctx.fill();
+    }
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particlesArray.forEach(p => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(animateParticles);
+  }
+
+  for(let i=0; i<maxParticles; i++) {
+    particlesArray.push(new Particle());
+  }
+  animateParticles();
+
+</script>
+</body>
+</html>
